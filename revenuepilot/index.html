@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RevenuePilot · Demo con datos ficticios | Kalkula</title>
+<meta name="description" content="Demo de RevenuePilot: panel de revenue y motor de precios por noche para una cartera ficticia de apartamentos turísticos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B2545'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='%2313A89E'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --navy: #0B2545; --teal: #13A89E; --teal-dark: #0E7C74; --sand: #F4EFE6;
+    --amber: #E8A33D; --amber-ink: #8A5A00; --ink: #1C2733; --muted: #5A6675; --line: #DDD6C8;
+    --up: #0E7C74; --down: #B4462E; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--teal-dark); }
+  .wrap { width: min(1120px, 92%); margin: 0 auto; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .brand { font-weight: 700; color: var(--navy); text-decoration: none; font-size: 1.1rem; }
+  .brand span { color: var(--teal-dark); }
+  .back { font-size: .92rem; text-decoration: none; }
+
+  .banner { background: #FBF1DC; color: var(--amber-ink); font-size: .9rem; font-weight: 600; padding: 10px 0; }
+
+  .intro { background: var(--sand); padding: 40px 0 32px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .76rem; color: var(--teal-dark); font-weight: 700; margin: 0 0 10px; }
+  h1 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.15; color: var(--navy); margin: 0 0 12px; }
+  .lead { color: var(--muted); max-width: 64ch; margin: 0; font-size: 1.05rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 22px; align-items: end; }
+  .controls label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+  select { font: inherit; font-size: .95rem; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); min-width: 220px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .seg button { font: inherit; font-size: .92rem; border: 0; background: transparent; padding: 8px 14px; cursor: pointer; color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+  section { padding: 36px 0; }
+  h2 { font-size: 1.35rem; color: var(--navy); margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  @media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 460px) { .kpis { grid-template-columns: 1fr; } }
+  .kpi { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; background: #fff; display: grid; gap: 2px; align-content: start; }
+  .kpi .k { font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .kpi .v { font-size: 1.9rem; font-weight: 700; color: var(--navy); line-height: 1.2; }
+  .kpi .d { font-size: .85rem; color: var(--muted); }
+  .kpi .d b.up { color: var(--up); } .kpi .d b.down { color: var(--down); }
+
+  .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: #fff; min-width: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legend i.line { height: 0; border-top: 2px solid var(--amber); border-radius: 0; vertical-align: 3px; }
+  .legend i.ev { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+  svg text { font-family: inherit; }
+  #tip { position: fixed; pointer-events: none; background: var(--navy); color: #fff; font-size: .82rem; padding: 8px 10px; border-radius: 8px; max-width: 240px; display: none; z-index: 20; line-height: 1.4; }
+
+  .alt { background: var(--sand); }
+  .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: inline-block; margin-bottom: 18px; color: var(--navy); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #EEE9DF; }
+  th { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: #FBF9F5; position: sticky; top: 0; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  tr { cursor: pointer; }
+  tbody tr:hover { background: #F6FBFA; }
+  tr.sel { background: #E3F5F3 !important; }
+  .f { color: var(--muted); }
+  .f.hi { color: var(--up); font-weight: 600; } .f.lo { color: var(--down); font-weight: 600; }
+  .evtag { display: inline-block; font-size: .72rem; font-weight: 700; background: #FBF1DC; color: var(--amber-ink); padding: 1px 7px; border-radius: 999px; margin-left: 6px; }
+  .gap.up { color: var(--up); font-weight: 600; } .gap.down { color: var(--down); font-weight: 600; }
+
+  .engine { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-top: 20px; }
+  @media (max-width: 900px) { .engine { grid-template-columns: 1fr; } }
+  .steps { display: grid; gap: 8px; }
+  .step { display: grid; grid-template-columns: 9.5em 1fr 5.5em; gap: 10px; align-items: center; font-size: .9rem; }
+  .step .bar { height: 14px; background: #EEE9DF; border-radius: 4px; position: relative; overflow: hidden; }
+  .step .bar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--teal); border-radius: 4px; }
+  .step .val { text-align: right; font-weight: 600; }
+  .step.total { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-weight: 700; color: var(--navy); }
+  .step.total .bar span { background: var(--navy); }
+  .why { font-size: .92rem; color: var(--muted); display: grid; gap: 8px; }
+  .why b { color: var(--ink); }
+
+  footer { padding: 28px 0; font-size: .86rem; color: var(--muted); border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Kalkula<span> · RevenuePilot</span></a>
+    <a class="back" href="../#proyectos">← Volver a Kalkula</a>
+  </div>
+</header>
+<div class="banner"><div class="wrap">Demo con datos ficticios: la cartera, las reservas y los precios están generados para enseñar cómo funciona la herramienta.</div></div>
+
+<main>
+  <section class="intro">
+    <div class="wrap">
+      <p class="eyebrow">Demo · Panel de revenue y motor de precios</p>
+      <h1>RevenuePilot: de las reservas a un precio para cada noche</h1>
+      <p class="lead">Una cartera de ejemplo de 12 apartamentos. Arriba, cómo va la ocupación ya reservada frente al año pasado. Abajo, el precio que recomienda el motor para cada noche y por qué.</p>
+      <div class="controls">
+        <label>Apartamentos<select id="unit"></select></label>
+        <div><div style="font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:4px">Horizonte</div>
+          <div class="seg" id="hz"><button type="button" data-d="30" aria-pressed="true">30 días</button><button type="button" data-d="60" aria-pressed="false">60 días</button><button type="button" data-d="90" aria-pressed="false">90 días</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Cómo vamos</h2>
+      <p class="sub" id="kpisub">Reservas ya confirmadas para las próximas noches, comparadas con lo que había reservado a estas alturas el año pasado.</p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="card">
+        <h2 style="font-size:1.1rem">Ocupación reservada por noche</h2>
+        <div class="legend"><span><i style="background:var(--navy)"></i>Reservado hoy</span><span><i class="line"></i>Reservado a estas alturas el año pasado</span><span><i class="ev"></i>Evento en la ciudad</span></div>
+        <svg id="chart" viewBox="0 0 1000 260" width="100%" role="img" aria-label="Ocupación reservada por noche frente al año pasado"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>Motor de precios</h2>
+      <p class="sub">El precio de cada noche parte de una tarifa base y se ajusta con cinco factores. Pulsa una fila para ver el cálculo.</p>
+      <div class="formula">precio = base × temporada × día × evento × ritmo × antelación</div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Noche</th><th>Día</th><th>Reservado</th><th>Temporada</th><th>Día</th><th>Evento</th><th>Ritmo</th><th>Antelación</th><th>Precio actual</th><th>Recomendado</th><th>Diferencia</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="engine">
+        <div class="card">
+          <h2 style="font-size:1.1rem" id="dTitle">Cálculo</h2>
+          <p class="sub" style="margin-bottom:14px" id="dSub"></p>
+          <div class="steps" id="steps"></div>
+        </div>
+        <div class="card why" id="why"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">RevenuePilot es un proyecto de <a href="../">Kalkula</a> · Mikel Cerio. Todos los datos de esta página son ficticios y se generan en tu navegador.</div></footer>
+<div id="tip"></div>
+
+<script>
+(function () {
+  // ---------- Datos ficticios, deterministas ----------
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  var UNITS = [
+    { n: 'Estudio Casco Viejo', t: 'Estudio', b: 82 }, { n: 'Estudio Ría', t: 'Estudio', b: 86 },
+    { n: 'Estudio Mercado', t: 'Estudio', b: 79 }, { n: '1 hab. Ensanche A', t: '1 habitación', b: 104 },
+    { n: '1 hab. Ensanche B', t: '1 habitación', b: 108 }, { n: '1 hab. Museo', t: '1 habitación', b: 112 },
+    { n: '1 hab. Parque', t: '1 habitación', b: 99 }, { n: '2 hab. Ría Terraza', t: '2 habitaciones', b: 148 },
+    { n: '2 hab. Plaza', t: '2 habitaciones', b: 139 }, { n: '2 hab. Puente', t: '2 habitaciones', b: 142 },
+    { n: '3 hab. Ático', t: '3 habitaciones', b: 196 }, { n: '3 hab. Familiar', t: '3 habitaciones', b: 178 }
+  ];
+  var SEASON = [0.80, 0.80, 0.88, 0.97, 1.02, 1.12, 1.30, 1.38, 1.12, 1.00, 0.86, 0.94];
+  var DOW = [0.92, 0.94, 0.94, 0.96, 1.00, 1.15, 1.20]; // dom..sáb
+  var DOWN = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  var MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var EVENTS = [ // fechas relativas a hoy, ficticias
+    { off: 9, len: 2, name: 'Concierto en el estadio', f: 1.25, d: 0.22 },
+    { off: 24, len: 3, name: 'Congreso internacional', f: 1.18, d: 0.18 },
+    { off: 38, len: 1, name: 'Partido de fútbol', f: 1.10, d: 0.10 },
+    { off: 51, len: 4, name: 'Puente festivo', f: 1.20, d: 0.20 },
+    { off: 73, len: 3, name: 'Festival de música', f: 1.30, d: 0.25 }
+  ];
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var dayKey = Math.floor(today.getTime() / 864e5);
+  function curve(lead) { return Math.exp(-lead / 34); } // parte de la ocupación final que ya está reservada a "lead" días
+  function eventOn(i) { for (var k = 0; k < EVENTS.length; k++) { var e = EVENTS[k]; if (i >= e.off && i < e.off + e.len) return e; } return null; }
+
+  var H = 90, DAYS = [];
+  for (var i = 0; i < H; i++) {
+    var d = new Date(today); d.setDate(d.getDate() + i + 1);
+    var lead = i + 1, ev = eventOn(i), s = SEASON[d.getMonth()], w = DOW[d.getDay()];
+    var r = rng((dayKey + i) * 7919);
+    var finalOcc = Math.min(0.97, Math.max(0.3, 0.30 + 0.55 * (s - 0.8) / 0.58 + (w - 0.94) * 1.2 + (ev ? ev.d : 0) + (r() - 0.5) * 0.08));
+    var exp = finalOcc * (1 - 0.55 * (1 - curve(lead)));        // lo esperado a esta antelación
+    var ly = Math.min(1, Math.max(0, exp * (0.92 + r() * 0.12)));   // año pasado a la misma antelación
+    var units = UNITS.map(function (u, j) {
+      var rr = rng((dayKey + i) * 104729 + j * 31);
+      return rr() < exp * (0.85 + rr() * 0.3);                    // reservado hoy
+    });
+    DAYS.push({ i: i, date: d, lead: lead, ev: ev, s: s, w: w, exp: exp, ly: ly, units: units, finalOcc: finalOcc });
+  }
+
+  // ---------- Motor de precios ----------
+  function price(day, sel) {
+    var base = sel === -1 ? UNITS.reduce(function (a, u) { return a + u.b; }, 0) / UNITS.length : UNITS[sel].b;
+    var otb = occ(day, sel);
+    var ev = day.ev ? day.ev.f : 1;
+    var paceRaw = day.exp > 0 ? (otb - day.exp) / day.exp : 0;
+    var pace = Math.min(1.12, Math.max(0.9, 1 + 0.35 * paceRaw));
+    var lead = 1;
+    if (day.lead <= 3 && otb < 0.6) lead = 0.9; else if (day.lead <= 7 && otb < 0.5) lead = 0.95; else if (day.lead > 60) lead = 1.04;
+    var rec = base * day.s * day.w * ev * pace * lead;
+    var cur = base * day.s * (day.w >= 1.15 ? 1.1 : 1);           // tarifa estática: temporada y fin de semana
+    return { base: base, season: day.s, dow: day.w, ev: ev, pace: pace, lead: lead, rec: Math.round(rec), cur: Math.round(cur), otb: otb };
+  }
+  function occ(day, sel) {
+    if (sel === -1) return day.units.filter(Boolean).length / UNITS.length;
+    return day.units[sel] ? 1 : 0;
+  }
+
+  // ---------- Estado e interfaz ----------
+  var S = { sel: -1, h: 30, row: 0 };
+  var unitSel = document.getElementById('unit');
+  unitSel.innerHTML = '<option value="-1">Toda la cartera (12)</option>' + UNITS.map(function (u, j) { return '<option value="' + j + '">' + u.n + ' · ' + u.t + '</option>'; }).join('');
+  unitSel.addEventListener('change', function () { S.sel = +unitSel.value; render(); });
+  document.querySelectorAll('#hz button').forEach(function (b) {
+    b.addEventListener('click', function () { S.h = +b.dataset.d; document.querySelectorAll('#hz button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render(); });
+  });
+
+  var eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  var pct = function (v) { return Math.round(v * 100) + ' %'; };
+  var fmtD = function (d) { return d.getDate() + ' ' + MES[d.getMonth()]; };
+  var fx = function (v) { return '×' + v.toFixed(2).replace('.', ','); };
+
+  function kpis() {
+    var days = DAYS.slice(0, S.h), nU = S.sel === -1 ? UNITS.length : 1;
+    var nights = 0, lyN = 0, rev = 0, pick = 0, gap = 0;
+    days.forEach(function (d) {
+      var p = price(d, S.sel), booked = p.otb * nU;
+      nights += booked; lyN += d.ly * nU; rev += booked * p.cur; gap += (p.rec - p.cur) * (nU - booked);
+      pick += d.finalOcc * 0.55 * (curve(d.lead) - curve(d.lead + 7)) * nU; // lo reservado en los últimos 7 días
+    });
+    var avail = days.length * nU, o = nights / avail, oLy = lyN / avail, adr = nights ? rev / nights : 0;
+    var dOcc = (o - oLy) * 100;
+    var tiles = [
+      ['Ocupación reservada', pct(o), (dOcc >= 0 ? '<b class="up">+' : '<b class="down">') + dOcc.toFixed(1).replace('.', ',') + ' pts</b> frente al año pasado'],
+      ['ADR reservado', eur.format(adr), 'Precio medio por noche vendida'],
+      ['RevPAR reservado', eur.format(adr * o), 'Ingreso por noche disponible'],
+      ['Pickup 7 días', Math.round(pick) + ' noches', 'Noches reservadas en la última semana'],
+      ['Ingreso por capturar', eur.format(Math.max(0, gap)), 'Si las noches libres se venden al precio recomendado']
+    ];
+    document.getElementById('kpis').innerHTML = tiles.map(function (t) { return '<div class="kpi"><span class="k">' + t[0] + '</span><span class="v num">' + t[1] + '</span><span class="d">' + t[2] + '</span></div>'; }).join('');
+    document.getElementById('kpisub').textContent = 'Reservas ya confirmadas para las próximas ' + S.h + ' noches' + (S.sel === -1 ? ' de toda la cartera' : ' de ' + UNITS[S.sel].n) + ', comparadas con lo que había reservado a estas alturas el año pasado.';
+  }
+
+  var tip = document.getElementById('tip');
+  function chart() {
+    var svg = document.getElementById('chart'), W = 1000, Hh = 260, m = { l: 40, r: 10, t: 14, b: 30 };
+    var days = DAYS.slice(0, S.h), n = days.length, bw = (W - m.l - m.r) / n;
+    var y = function (v) { return m.t + (1 - v) * (Hh - m.t - m.b); };
+    var out = '';
+    [0, .25, .5, .75, 1].forEach(function (t) { out += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="#EEE9DF"/><text x="' + (m.l - 6) + '" y="' + (y(t) + 4) + '" font-size="11" text-anchor="end" fill="#5A6675">' + Math.round(t * 100) + '%</text>'; });
+    var line = '';
+    days.forEach(function (d, k) {
+      var x = m.l + k * bw, o = occ(d, S.sel), ly = d.ly;
+      out += '<rect data-k="' + k + '" x="' + (x + bw * 0.12) + '" y="' + y(o) + '" width="' + (bw * 0.76) + '" height="' + (y(0) - y(o)) + '" rx="2" fill="' + (d.w >= 1.15 ? '#0B2545' : '#2F4E73') + '"/>';
+      line += (k ? 'L' : 'M') + (x + bw / 2).toFixed(1) + ' ' + y(ly).toFixed(1);
+      if (d.ev && d.i === d.ev.off) out += '<circle cx="' + (x + bw / 2) + '" cy="' + (m.t - 2) + '" r="5" fill="#E8A33D"/>';
+      if (d.date.getDate() === 1 || k === 0) out += '<text x="' + (x + 2) + '" y="' + (Hh - 10) + '" font-size="11" fill="#5A6675">' + fmtD(d.date) + '</text>';
+      out += '<rect data-k="' + k + '" x="' + x + '" y="0" width="' + bw + '" height="' + Hh + '" fill="transparent"/>';
+    });
+    out += '<path d="' + line + '" fill="none" stroke="#E8A33D" stroke-width="2.2"/>';
+    svg.innerHTML = out;
+    svg.querySelectorAll('rect[fill="transparent"]').forEach(function (r) {
+      r.addEventListener('mousemove', function (e) {
+        var d = days[+r.dataset.k], p = price(d, S.sel);
+        tip.innerHTML = '<b>' + DOWN[d.date.getDay()] + ' ' + fmtD(d.date) + '</b><br>Reservado: ' + pct(p.otb) + '<br>Año pasado: ' + pct(d.ly) + (d.ev ? '<br>' + d.ev.name : '') + '<br>Precio recomendado: ' + eur.format(p.rec);
+        tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - 250) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+      });
+      r.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+      r.addEventListener('click', function () { S.row = +r.dataset.k; table(); detail(); });
+    });
+  }
+
+  function cls(v) { return v > 1.005 ? 'f hi' : v < 0.995 ? 'f lo' : 'f'; }
+  function table() {
+    var rows = DAYS.slice(0, Math.min(S.h, 21));
+    if (S.row >= S.h) S.row = 0;
+    var body = rows.map(function (d, k) {
+      var p = price(d, S.sel), g = p.rec - p.cur;
+      return '<tr data-k="' + k + '"' + (k === S.row ? ' class="sel"' : '') + '><td>' + fmtD(d.date) + (d.ev ? '<span class="evtag">' + d.ev.name + '</span>' : '') + '</td><td>' + DOWN[d.date.getDay()] + '</td><td class="num">' + pct(p.otb) +
+        '</td><td class="num ' + cls(p.season) + '">' + fx(p.season) + '</td><td class="num ' + cls(p.dow) + '">' + fx(p.dow) + '</td><td class="num ' + cls(p.ev) + '">' + fx(p.ev) + '</td><td class="num ' + cls(p.pace) + '">' + fx(p.pace) +
+        '</td><td class="num ' + cls(p.lead) + '">' + fx(p.lead) + '</td><td class="num">' + eur.format(p.cur) + '</td><td class="num"><b>' + eur.format(p.rec) + '</b></td><td class="num gap ' + (g > 0 ? 'up' : g < 0 ? 'down' : '') + '">' + (g > 0 ? '+' : '') + eur.format(g) + '</td></tr>';
+    }).join('');
+    var tb = document.getElementById('rows'); tb.innerHTML = body;
+    tb.querySelectorAll('tr').forEach(function (tr) { tr.addEventListener('click', function () { S.row = +tr.dataset.k; table(); detail(); }); });
+  }
+
+  function detail() {
+    var d = DAYS[S.row], p = price(d, S.sel);
+    document.getElementById('dTitle').textContent = 'Cálculo del ' + DOWN[d.date.getDay()] + ' ' + fmtD(d.date);
+    document.getElementById('dSub').textContent = (S.sel === -1 ? 'Apartamento medio de la cartera' : UNITS[S.sel].n) + ' · faltan ' + d.lead + (d.lead === 1 ? ' día' : ' días');
+    var steps = [['Tarifa base', p.base, null], ['Temporada', p.base * p.season, p.season], ['Día de la semana', p.base * p.season * p.dow, p.dow], ['Evento', p.base * p.season * p.dow * p.ev, p.ev],
+      ['Ritmo de reservas', p.base * p.season * p.dow * p.ev * p.pace, p.pace], ['Antelación', p.rec, p.lead]];
+    var max = Math.max.apply(null, steps.map(function (s) { return s[1]; }).concat([p.cur])) * 1.05;
+    var html = steps.map(function (s) { return '<div class="step"><span>' + s[0] + (s[2] ? ' <span class="' + cls(s[2]) + '">' + fx(s[2]) + '</span>' : '') + '</span><div class="bar"><span style="width:' + (s[1] / max * 100).toFixed(1) + '%"></span></div><span class="val num">' + eur.format(s[1]) + '</span></div>'; }).join('');
+    html += '<div class="step total"><span>Recomendado</span><div class="bar"><span style="width:' + (p.rec / max * 100).toFixed(1) + '%"></span></div><span class="val num">' + eur.format(p.rec) + '</span></div>';
+    document.getElementById('steps').innerHTML = html;
+    var pace = p.otb - d.exp;
+    var why = ['<b>Por qué este precio</b>',
+      'Temporada: ' + MES[d.date.getMonth()] + ' tiene un índice de ' + fx(p.season).slice(1) + ' sobre el año medio.',
+      'Día: los viernes y sábados se pagan más; ' + DOWN[d.date.getDay()] + ' aplica ' + fx(p.dow) + '.',
+      d.ev ? 'Evento: ' + d.ev.name + ' sube la demanda de la ciudad (' + fx(p.ev) + ').' : 'Evento: ninguno ese día.',
+      'Ritmo: hay reservado un ' + pct(p.otb) + ' frente al ' + pct(d.exp) + ' esperado a estas alturas, así que el ritmo va ' + (pace > 0.03 ? 'por delante y se sube el precio' : pace < -0.03 ? 'por detrás y se baja un poco' : 'en línea y no se toca') + '.',
+      'Antelación: ' + (p.lead < 1 ? 'quedan pocos días y pocas reservas, se aplica descuento de última hora.' : p.lead > 1 ? 'falta mucho, se protege el precio para no vender barato demasiado pronto.' : 'sin ajuste.'),
+      '<span style="font-size:.84rem">En la versión real, los índices salen del histórico de reservas, de datos públicos del mercado y de modelos de previsión de demanda.</span>'];
+    document.getElementById('why').innerHTML = why.map(function (t) { return '<p style="margin:0">' + t + '</p>'; }).join('');
+  }
+
+  function render() { kpis(); chart(); table(); detail(); }
+  render();
+})();
+</script>
+</body>
+</html>
