@@ -237,7 +237,7 @@
     var nights = 0, lyN = 0, rev = 0, pick = 0, gap = 0;
     days.forEach(function (d) {
       var p = price(d, S.sel), booked = p.otb * nU;
-      nights += booked; lyN += d.ly * nU; rev += booked * p.cur; gap += (p.rec - p.cur) * (nU - booked);
+      nights += booked; lyN += d.ly * nU; rev += booked * p.cur; gap += Math.max(0, p.rec - p.cur) * (nU - booked);
       pick += d.finalOcc * 0.55 * (curve(d.lead) - curve(d.lead + 7)) * nU; // lo reservado en los últimos 7 días
     });
     var avail = days.length * nU, o = nights / avail, oLy = lyN / avail, adr = nights ? rev / nights : 0;
@@ -247,7 +247,7 @@
       ['ADR reservado', eur.format(adr), 'Precio medio por noche vendida'],
       ['RevPAR reservado', eur.format(adr * o), 'Ingreso por noche disponible'],
       ['Pickup 7 días', Math.round(pick) + ' noches', 'Noches reservadas en la última semana'],
-      ['Ingreso por capturar', eur.format(Math.max(0, gap)), 'Si las noches libres se venden al precio recomendado']
+      ['Ingreso por capturar', eur.format(Math.max(0, gap)), 'Noches libres con precio actual por debajo del recomendado']
     ];
     document.getElementById('kpis').innerHTML = tiles.map(function (t) { return '<div class="kpi"><span class="k">' + t[0] + '</span><span class="v num">' + t[1] + '</span><span class="d">' + t[2] + '</span></div>'; }).join('');
     document.getElementById('kpisub').textContent = 'Reservas ya confirmadas para las próximas ' + S.h + ' noches' + (S.sel === -1 ? ' de toda la cartera' : ' de ' + UNITS[S.sel].n) + ', comparadas con lo que había reservado a estas alturas el año pasado.';
