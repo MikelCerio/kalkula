@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkula | Revenue y datos para alquiler turístico en Euskadi</title>
+<meta name="description" content="Revenue management y análisis de datos para gestoras de apartamentos turísticos, mid-term y hoteles pequeños. Bilbao, Donostia y costa vasca.">
+<meta property="og:title" content="Kalkula | Revenue y datos para alquiler turístico">
+<meta property="og:description" content="Análisis de mercado, estrategia de precios y cuadros de mando para gestoras de apartamentos y hoteles pequeños en Euskadi.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mikelcerio.github.io/kalkula/">
+<meta property="og:locale" content="es_ES">
+<link rel="canonical" href="https://mikelcerio.github.io/kalkula/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B2545'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='%2313A89E'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --navy: #0B2545;
+    --teal: #13A89E;
+    --teal-dark: #0E7C74;
+    --sand: #F4EFE6;
+    --amber: #E8A33D;
+    --ink: #1C2733;
+    --muted: #5A6675;
+    --line: #DDD6C8;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--teal-dark); }
+  .wrap { width: min(1080px, 92%); margin: 0 auto; }
+
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-weight: 700; letter-spacing: .02em; color: var(--navy); text-decoration: none; font-size: 1.15rem; }
+  .brand span { color: var(--teal-dark); }
+  nav a { margin-left: 22px; text-decoration: none; color: var(--ink); font-size: .95rem; }
+  nav a:hover { color: var(--teal-dark); }
+  @media (max-width: 640px) { nav a:not(.cta-link) { display: none; } }
+  .cta-link { padding: 8px 16px; border-radius: 999px; background: var(--navy); color: #fff !important; }
+
+  .hero { background: var(--sand); padding: 84px 0 72px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: center; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; color: var(--teal-dark); font-weight: 700; margin: 0 0 14px; }
+  h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.1; color: var(--navy); margin: 0 0 18px; }
+  .lead { font-size: 1.15rem; color: var(--muted); max-width: 40ch; margin: 0 0 28px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 2px solid var(--navy); }
+  .btn.primary { background: var(--navy); color: #fff; }
+  .btn.primary:hover { background: #12376a; }
+  .btn.ghost { color: var(--navy); background: transparent; }
+  .btn.ghost:hover { background: rgba(11,37,69,.06); }
+
+  .heat { display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; padding: 18px; background: #fff; border-radius: var(--radius); box-shadow: 0 10px 30px rgba(11,37,69,.10); }
+  .heat i { aspect-ratio: 1; border-radius: 4px; background: var(--teal); }
+  .heat-cap { font-size: .8rem; color: var(--muted); margin-top: 10px; text-align: center; }
+
+  section { padding: 72px 0; }
+  h2 { font-size: clamp(1.5rem, 3vw, 2rem); color: var(--navy); margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 36px; max-width: 62ch; }
+
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: #fff; }
+  .card h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--navy); }
+  .card p { margin: 0; color: var(--muted); font-size: .97rem; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teal-dark); background: #E3F5F3; padding: 3px 9px; border-radius: 999px; margin-bottom: 12px; }
+  .card .more { display: inline-block; margin-top: 14px; font-weight: 600; font-size: .95rem; }
+  .card .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; }
+  .card .links .more { margin-top: 0; }
+
+  .alt { background: var(--sand); }
+  .who ul { margin: 0; padding-left: 20px; color: var(--ink); }
+  .who li { margin-bottom: 8px; }
+  .two { display: grid; gap: 40px; grid-template-columns: 1fr 1fr; align-items: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+
+  .contact { background: var(--navy); color: #fff; }
+  .contact h2 { color: #fff; }
+  .contact .sub { color: #C5D0E0; }
+  .contact .btn { border-color: #fff; }
+  .contact .btn.primary { background: var(--amber); border-color: var(--amber); color: var(--navy); }
+  .contact .btn.primary:hover { background: #f0b255; }
+  .contact .btn.ghost { color: #fff; }
+  .contact .btn.ghost:hover { background: rgba(255,255,255,.1); }
+  .contact small { display: block; margin-top: 20px; color: #9FB0C8; }
+
+  footer { padding: 28px 0; font-size: .88rem; color: var(--muted); border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Kalkula<span> · Revenue &amp; Data</span></a>
+    <nav>
+      <a href="#servicios">Servicios</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#quien">Para quién</a>
+      <a class="cta-link" href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Alquiler turístico · Mid-term · Hoteles pequeños</p>
+        <h1>Decisiones de precio basadas en datos, no en intuición.</h1>
+        <p class="lead">Análisis de mercado, estrategia de precios y cuadros de mando para gestoras de apartamentos y hoteles pequeños de Euskadi.</p>
+        <div class="btns">
+          <a class="btn primary" href="#contacto">Hablemos 20 minutos</a>
+          <a class="btn ghost" href="#proyectos">Ver proyectos</a>
+        </div>
+      </div>
+      <div>
+        <div class="heat" id="heat" aria-hidden="true"></div>
+        <p class="heat-cap">Ilustración: mapa de calor de ocupación por día (datos de ejemplo)</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="servicios">
+    <div class="wrap">
+      <h2>Qué hago</h2>
+      <p class="sub">Trabajo con tus datos de reservas y con datos públicos del mercado para que fijar precios deje de ser una apuesta.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Análisis de mercado</h3>
+          <p>Oferta, precios, ocupación estimada y estacionalidad de tu zona, para saber dónde estás frente a tu competencia directa.</p>
+        </div>
+        <div class="card">
+          <h3>Estrategia de precios</h3>
+          <p>Tarifas por temporada y evento, mínimos de estancia y cuándo conviene corta estancia o mid-term.</p>
+        </div>
+        <div class="card">
+          <h3>Cuadros de mando</h3>
+          <p>Power BI y Microsoft Fabric conectados a tus reservas (PMS o channel manager, como Smoobu), con las métricas que usas cada semana.</p>
+        </div>
+        <div class="card">
+          <h3>IA y automatización</h3>
+          <p>Informes, alertas y asistentes de decisión aplicados al revenue, para ahorrar horas de trabajo manual.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="proyectos" class="alt">
+    <div class="wrap">
+      <h2>Proyectos</h2>
+      <p class="sub">Dos proyectos propios y públicos que muestran cómo trabajo.</p>
+      <div class="grid">
+        <div class="card">
+          <span class="tag">Análisis abierto</span>
+          <h3>Inside Airbnb Euskadi</h3>
+          <p>Análisis del mercado de Bilbao, Donostia y la costa vasca a partir de datos públicos. Código y análisis abiertos para que puedas revisarlos.</p>
+          <div class="links">
+            <a class="more" href="https://mikelcerio.github.io/revenue-intelligence-airbnb/mapa/" target="_blank" rel="noopener">Mapa interactivo →</a>
+            <a class="more" href="https://mikelcerio.github.io/revenue-intelligence-airbnb/calculadora/" target="_blank" rel="noopener">Calculadora de precio →</a>
+            <a class="more" href="https://mikelcerio.github.io/revenue-intelligence-airbnb/guia-precios/" target="_blank" rel="noopener">Guía de precios →</a>
+            <a class="more" href="https://github.com/MikelCerio/revenue-intelligence-airbnb" target="_blank" rel="noopener">Ver en GitHub →</a>
+          </div>
+        </div>
+        <div class="card">
+          <span class="tag">Herramienta</span>
+          <h3>RevenuePilot</h3>
+          <p>Dashboard de pricing y revenue con IA para gestoras de apartamentos, conectado a las reservas.</p>
+          <a class="more" href="#contacto">Pedir una demo →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quien">
+    <div class="wrap two">
+      <div class="who">
+        <h2>Para quién</h2>
+        <p class="sub">Para quien gestiona alojamientos y quiere revisar cómo fija sus precios.</p>
+        <ul>
+          <li>Gestoras de apartamentos y propietarios con más de 10 unidades.</li>
+          <li>Hoteles pequeños y alojamientos de media estancia.</li>
+          <li>Empresas de travel tech que necesitan criterio de revenue y datos.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Quién está detrás</h2>
+        <p class="sub" style="margin-bottom:12px">Soy Mikel Cerio, analista de datos y revenue en Bilbao. Certificado en Power BI (PL-300) y Microsoft Fabric (DP-600), con SQL y Python.</p>
+        <p style="color:var(--muted);margin:0">Kalkula es el nombre con el que presto servicios de revenue a gestoras de Euskadi.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="contact">
+    <div class="wrap">
+      <h2>Hablemos</h2>
+      <p class="sub">Cuéntame qué gestionas y cómo fijas hoy tus precios. En una llamada corta te digo si puedo ayudarte.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://wa.me/34600816764" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <a class="btn ghost" href="tel:+34600816764">Llamar: 600 81 67 64</a>
+        <a class="btn ghost" href="https://www.linkedin.com/company/revenue-data-en-traveltech" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y"></span> Kalkula · Mikel Cerio · Bilbao</span>
+    <span>Revenue y datos para alquiler turístico</span>
+  </div>
+</footer>
+
+<script>
+  // Mapa de calor decorativo (patrón fijo, sin datos reales)
+  (function () {
+    var h = document.getElementById('heat');
+    for (var i = 0; i < 14 * 7; i++) {
+      var d = document.createElement('i');
+      var v = (Math.sin(i * 1.7) + Math.cos(i * 0.45) + 2) / 4;
+      d.style.opacity = (0.12 + v * 0.88).toFixed(2);
+      h.appendChild(d);
+    }
+    document.getElementById('y').textContent = new Date().getFullYear();
+  })();
+</script>
+</body>
+</html>
